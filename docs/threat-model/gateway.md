@@ -324,3 +324,13 @@ Decisiones y diferencias con el texto de la sección 7, para revisar:
 | GWR-24 | El upgrade comprueba ruta, token en la query, origen y conexiones por IP. El rate limit por petición no aplica al upgrade todavía | Se completa en F4-T05, cuando exista una ruta WebSocket |
 | R-GW4 | `http-proxy-middleware` 4.x ya no depende de `http-proxy` sino de `httpxy` (mantenido por UnJS) | El riesgo residual baja; se mantiene la vigilancia con `npm audit` |
 
+### F1-T05 (tabla de rutas)
+
+Implementados con prueba automatizada: GWR-02, GWR-03, GWR-14 y GWR-15; casos de abuso A2 y A3. La tabla vive en `gateway/config/routes.json` y una prueba demuestra que el mismo código envía `/api/trips` al legado o a otro servicio cambiando solo la configuración.
+
+| Requisito | Qué se hizo | Por qué |
+| --- | --- | --- |
+| GWR-14 | Además de lo pedido, se rechazan prefijos que se solapan (`/api/users` con `/api/users/admin`) y `auth: "required"` | Con solapamiento, el orden de la tabla decidiría el destino. `required` sin verificación JWT (F2-T07) dejaría la ruta abierta creyendo que está protegida: falla cerrado |
+| GWR-14 | La lista de servicios es explícita en el archivo (`"legacy": "LEGACY_URL"`) y la variable debe llamarse `*_URL` | Un PR no puede apuntar un servicio a una variable cualquiera del entorno |
+| GWR-03 | `HEAD` se permite donde se permite `GET`; el 405 lleva `Allow` | RFC 9110 |
+

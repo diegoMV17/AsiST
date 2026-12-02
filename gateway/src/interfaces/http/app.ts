@@ -1,18 +1,20 @@
 import { HttpProblem, correlationIdMiddleware, problemDetailsHandler, type Logger } from '@asist/observability';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
-import { findRoute } from '../../domain/route.js';
+import { allowsMethod, findRoute } from '../../domain/route.js';
 import type { GatewayConfig } from '../../infrastructure/config/gateway-config.js';
 import { gatewayErrorMapper } from './gateway-errors.js';
 import { accessLogMiddleware, markRejection, markRoute } from './middleware/access-log.js';
 import { publicCorrelationIdFilter } from './middleware/correlation.js';
 import { corsMiddleware } from './middleware/cors.js';
 import { forwardedHeadersMiddleware } from './middleware/forwarded-headers.js';
+import { pathSafetyMiddleware } from './middleware/path-safety.js';
 import { rateLimitMiddlewares } from './middleware/rate-limit.js';
 import { requestGuardsMiddleware } from './middleware/request-guards.js';
 import { noStoreMiddleware, securityHeadersMiddleware } from './middleware/security-headers.js';
 import { createRouteProxy } from './proxy/route-proxy.js';
 
 const NOT_FOUND = 404;
+const METHOD_NOT_ALLOWED = 405;
 
 export interface GatewayDependencies {
   readonly config: GatewayConfig;
@@ -33,6 +35,13 @@ function routeDispatcher(config: GatewayConfig) {
       return;
     }
     markRoute(response, route.prefix);
+    if (!allowsMethod(route, request.method)) {
+      // GWR-03: cada ruta declara sus métodos; el resto no llega al destino.
+      response.setHeader('allow', [...route.methods].join(', '));
+      markRejection(response, 'metodo-no-permitido');
+      next(new HttpProblem({ status: METHOD_NOT_ALLOWED }));
+      return;
+    }
     forwardHeaders(request, response, () => {
       proxy(request, response, next);
     });
@@ -46,7 +55,7 @@ function notFound(_request: Request, response: Response, next: NextFunction): vo
 
 /**
  * Cadena del gateway (docs/threat-model/gateway.md, sección 3): correlación y log, cabeceras de
- * seguridad, /health, CORS, rate limit, validación de la petición, proxy y errores RFC 9457.
+ * seguridad, forma de la ruta, /health, CORS, rate limit, validación de la petición, proxy y errores RFC 9457.
  */
 export function createApp(dependencies: GatewayDependencies): Express {
   const { config, logger } = dependencies;
@@ -59,6 +68,7 @@ export function createApp(dependencies: GatewayDependencies): Express {
 
   app.use(publicCorrelationIdFilter(), correlationIdMiddleware(), accessLogMiddleware(logger));
   app.use(securityHeadersMiddleware(config.hstsEnabled), noStoreMiddleware());
+  app.use(pathSafetyMiddleware());
   app.get('/health', (_request, response) => {
     response.json({ status: 'ok' });
   });

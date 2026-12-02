@@ -1,5 +1,6 @@
 import { createLogger } from '@asist/observability';
 import { loadConfig } from './infrastructure/config/env.js';
+import { DEFAULT_ROUTES_FILE, readRouteTableFile } from './infrastructure/config/route-table.js';
 import { createGatewayServer } from './interfaces/http/server.js';
 
 const SERVICE_NAME = 'gateway';
@@ -9,7 +10,8 @@ function main(): void {
   const bootLogger = createLogger({ service: SERVICE_NAME });
   let config;
   try {
-    config = loadConfig(process.env);
+    // ROUTES_FILE permite otra tabla (p. ej. un montaje de solo lectura); por defecto, config/routes.json.
+    config = loadConfig(process.env, readRouteTableFile(process.env['ROUTES_FILE'] ?? DEFAULT_ROUTES_FILE));
   } catch (error) {
     // Falla cerrado (LC8): sin configuración válida el gateway no escucha.
     bootLogger.fatal({ err: error }, 'El gateway no arranca');
