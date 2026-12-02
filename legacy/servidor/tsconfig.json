@@ -1,3 +1,5 @@
+// No extiende ../../tsconfig.base.json a propósito: legacy/ está congelado (no recibe funciones nuevas)
+// y se borra al cerrar la fase 3. Adaptarlo a las reglas estrictas obligaría a reescribir código que va a desaparecer.
 {
   "compilerOptions": {
     "target": "ES2020",

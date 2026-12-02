@@ -1,0 +1,4 @@
+{
+  "$comment": "Riesgos aceptados de npm audit. Cada excepción necesita id (GHSA), package, reason y expires (AAAA-MM-DD). Al vencer deja de contar y el check vuelve a fallar. Agregar o extender una excepción requiere aprobación de diego en el PR.",
+  "packages": {}
+}

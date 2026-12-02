@@ -111,7 +111,7 @@ export default function RegisterScreen({ navigation }: any) {
                   setShowDatePicker(false)
                   if (selectedDate) {
                     setDate(selectedDate)
-                    const formatted = selectedDate.toISOString().split("T")[0]
+                    const formatted = selectedDate.toISOString().split("T")[0] ?? ""
                     setFechaNacimiento(formatted)
                   }
                 }}
