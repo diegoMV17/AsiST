@@ -5,7 +5,7 @@ import { connect, type Socket } from 'node:net';
 import type { Duplex } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_TIMEOUTS } from '../src/domain/limits.js';
-import { FakeUpstream, legacyRoutes, rawRequest, startGateway, testConfig, type TestGateway } from './support.js';
+import { FakeUpstream, legacyRoutes, rawRequest, startGateway, testConfig, testRoute, type TestGateway } from './support.js';
 
 let upstream: FakeUpstream;
 let gateway: TestGateway;
@@ -66,7 +66,7 @@ describe('WebSocket en una ruta habilitada (preparado para F4-T05)', () => {
       socket.write('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n');
     });
     gateway = await startGateway(
-      testConfig({ routes: [{ prefix: '/socket.io', target: upstream.url, websocket: true }] }),
+      testConfig({ routes: [testRoute('/socket.io', upstream.url, { websocket: true })] }),
     );
   });
 

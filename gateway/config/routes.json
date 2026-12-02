@@ -1,0 +1,28 @@
+{
+  "services": {
+    "legacy": "LEGACY_URL"
+  },
+  "routes": [
+    {
+      "prefix": "/api/users",
+      "service": "legacy",
+      "methods": ["GET", "POST", "PUT", "DELETE"],
+      "auth": "public",
+      "websocket": false
+    },
+    {
+      "prefix": "/api/vehicles",
+      "service": "legacy",
+      "methods": ["GET", "POST", "PUT", "DELETE"],
+      "auth": "public",
+      "websocket": false
+    },
+    {
+      "prefix": "/api/trips",
+      "service": "legacy",
+      "methods": ["GET", "POST", "PUT", "DELETE"],
+      "auth": "public",
+      "websocket": false
+    }
+  ]
+}

@@ -39,7 +39,48 @@ describe('tabla cerrada (GWR-02)', () => {
   );
 });
 
+describe('forma de la ruta (GWR-03, GWR-15)', () => {
+  it.each(['/api/users/..%2f..%2fhealth', '/api//users', '/api/users/%2E%2E/x', '/api/users/a%5Cb'])(
+    'A2: %s responde 400 sin contactar al legado',
+    async (path) => {
+      const response = await rawRequest(gateway.port, `GET ${path} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n`);
+      expect(response).toMatch(/^HTTP\/1\.1 400/);
+      expect(upstream.received).toHaveLength(0);
+    },
+  );
+
+  it('A3: una petición en forma absoluta responde 400 y no sale a esa dirección', async () => {
+    const response = await rawRequest(
+      gateway.port,
+      'GET http://169.254.169.254/latest/meta-data/ HTTP/1.1\r\nHost: 169.254.169.254\r\nConnection: close\r\n\r\n',
+    );
+    expect(response).toMatch(/^HTTP\/1\.1 400/);
+    expect(upstream.received).toHaveLength(0);
+  });
+
+  it('A3: forma absoluta que apunta a una ruta de la tabla también se rechaza', async () => {
+    const response = await rawRequest(
+      gateway.port,
+      `GET ${upstream.url.origin}/api/trips HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n`,
+    );
+    expect(response).toMatch(/^HTTP\/1\.1 400/);
+    expect(upstream.received).toHaveLength(0);
+  });
+});
+
 describe('métodos (GWR-03)', () => {
+  it('un método que la ruta no declara responde 405 con Allow', async () => {
+    const response = await request(gateway.server).patch('/api/trips/1').set('content-type', 'application/json').send('{}');
+    expect(response.status).toBe(405);
+    expect(response.headers['allow']).toBe('GET, POST, PUT, DELETE');
+    expect(upstream.received).toHaveLength(0);
+  });
+
+  it('HEAD se permite donde se permite GET', async () => {
+    const response = await request(gateway.server).head('/api/trips');
+    expect(response.status).toBe(200);
+  });
+
   it('A9: TRACE responde 405', async () => {
     const response = await rawRequest(gateway.port, 'TRACE /api/trips HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n');
     expect(response).toMatch(/^HTTP\/1\.1 405/);
@@ -110,7 +151,7 @@ describe('tamaño y tipo del body (GWR-04)', () => {
   it.each(['application/json', 'application/json; charset=utf-8', 'Application/JSON;charset=UTF-8'])(
     'acepta Content-Type %s',
     async (type) => {
-      const response = await request(gateway.server).patch('/api/trips/1').set('content-type', type).send('{}');
+      const response = await request(gateway.server).put('/api/trips/1').set('content-type', type).send('{}');
       expect(response.status).toBe(200);
     },
   );

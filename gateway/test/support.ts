@@ -7,6 +7,7 @@ import { createLogger } from '@asist/observability';
 import { DEFAULT_TIMEOUTS } from '../src/domain/limits.js';
 import type { RouteDefinition } from '../src/domain/route.js';
 import type { GatewayConfig } from '../src/infrastructure/config/gateway-config.js';
+import { DEFAULT_ROUTES_FILE, parseRouteTable, readRouteTableFile } from '../src/infrastructure/config/route-table.js';
 import { createGatewayServer } from '../src/interfaces/http/server.js';
 
 /** Destino en memoria para leer las líneas JSON que escribe el logger. */
@@ -75,8 +76,22 @@ export class FakeUpstream {
   }
 }
 
+/** Las rutas reales de `config/routes.json`, apuntando el legado a `target`. */
 export function legacyRoutes(target: URL): RouteDefinition[] {
-  return ['/api/users', '/api/vehicles', '/api/trips'].map((prefix) => ({ prefix, target, websocket: false }));
+  return parseRouteTable(readRouteTableFile(DEFAULT_ROUTES_FILE), { LEGACY_URL: target.origin });
+}
+
+/** Una ruta suelta para pruebas, con los métodos de escritura y lectura habituales. */
+export function testRoute(prefix: string, target: URL, overrides: Partial<RouteDefinition> = {}): RouteDefinition {
+  return {
+    prefix,
+    service: 'prueba',
+    target,
+    methods: new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']),
+    auth: 'public',
+    websocket: false,
+    ...overrides,
+  };
 }
 
 export function testConfig(overrides: Partial<GatewayConfig> & Pick<GatewayConfig, 'routes'>): GatewayConfig {

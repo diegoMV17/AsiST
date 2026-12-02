@@ -34,6 +34,7 @@ RUN npm ci --omit=dev --workspace=@asist/observability --workspace=@asist/gatewa
        /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY --from=build /repo/packages/observability/dist packages/observability/dist
 COPY --from=build /repo/gateway/dist gateway/dist
+COPY gateway/config gateway/config
 WORKDIR /app/gateway
 USER node
 EXPOSE 8080
