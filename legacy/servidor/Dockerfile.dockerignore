@@ -1,0 +1,8 @@
+# Con BuildKit, este archivo reemplaza al .dockerignore raíz solo para legacy/servidor/Dockerfile.
+# Lista blanca: el contexto lleva únicamente lo que la imagen necesita (nunca .env ni llaves).
+**
+!package.json
+!package-lock.json
+!legacy/servidor/package.json
+!legacy/servidor/tsconfig.json
+!legacy/servidor/src/**

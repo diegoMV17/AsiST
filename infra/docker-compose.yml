@@ -1,0 +1,100 @@
+# Entorno local de AsiST (F1-T03).
+# Uso, desde la raíz del repositorio:
+#   cp infra/.env.example infra/.env   # y rellena cada valor
+#   docker compose -f infra/docker-compose.yml up --build
+# Detalles, puertos y cómo se suma cada servicio nuevo: infra/README.md.
+
+name: asist
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+
+services:
+  mongo:
+    <<: *hardening
+    image: mongo:8.0.38@sha256:9441accde1ef1963cd2c03f8b375d0e68fd0eec1ee087fb5735a4a688023e4f4
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?define MONGO_ROOT_USER en infra/.env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?define MONGO_ROOT_PASSWORD en infra/.env}
+      LEGACY_DB_NAME: ${LEGACY_DB_NAME:?define LEGACY_DB_NAME en infra/.env}
+      LEGACY_DB_USER: ${LEGACY_DB_USER:?define LEGACY_DB_USER en infra/.env}
+      LEGACY_DB_PASSWORD: ${LEGACY_DB_PASSWORD:?define LEGACY_DB_PASSWORD en infra/.env}
+    volumes:
+      - mongo-data:/data/db
+      - ./mongo/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:${MONGO_HOST_PORT:-27017}:27017"
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  rabbitmq:
+    <<: *hardening
+    image: rabbitmq:4.1.8-management-alpine@sha256:38cdbeee47cf09e06fb692146da324c283a503a58f965639710e5aee3b23fc3f
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?define RABBITMQ_USER en infra/.env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?define RABBITMQ_PASSWORD en infra/.env}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-asist}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    ports:
+      - "127.0.0.1:${RABBITMQ_HOST_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_HOST_PORT:-15672}:15672"
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 30s
+
+  legacy-servidor:
+    <<: *hardening
+    build:
+      context: ..
+      dockerfile: legacy/servidor/Dockerfile
+    image: asist/legacy-servidor:local
+    read_only: true
+    cap_drop:
+      - ALL
+    environment:
+      PORT: "8080"
+      USE_DATABASE: "true"
+      MONGO_URI: mongodb://${LEGACY_DB_USER}:${LEGACY_DB_PASSWORD}@mongo:27017/${LEGACY_DB_NAME}?authSource=${LEGACY_DB_NAME}
+      JWT_SECRET: ${LEGACY_JWT_SECRET:?define LEGACY_JWT_SECRET en infra/.env}
+      JWT_EXPIRES_IN: ${LEGACY_JWT_EXPIRES_IN:-1d}
+    tmpfs:
+      - /tmp
+    # Hasta que exista el gateway (F1-T04) el celular habla directo con el legacy, así que este
+    # puerto escucha en todas las interfaces del equipo. Cuando llegue el gateway se quita el
+    # mapeo y el legacy queda solo en la red interna.
+    ports:
+      - "${LEGACY_HOST_PORT:-8080}:8080"
+    networks:
+      - backend
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/').then(() => process.exit(0), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+networks:
+  backend:
+    name: asist-backend
+
+volumes:
+  mongo-data:
+  rabbitmq-data:
