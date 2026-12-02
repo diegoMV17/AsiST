@@ -8,7 +8,8 @@
     "apps/*",
     "packages/*",
     "services/*",
-    "legacy/*"
+    "legacy/*",
+    "gateway"
   ],
   "engines": {
     "node": ">=22 <23",

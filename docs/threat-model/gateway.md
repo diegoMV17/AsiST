@@ -303,3 +303,24 @@ Lista mínima de pruebas negativas. Cada una debe existir como prueba automatiza
 - Cada ruta nueva en la tabla actualiza GWR-02 y, si es pública (`auth: public`), se justifica en el PR.
 - Cada cambio de proveedor de despliegue revisa GWR-01, GWR-10 (`trust proxy`) y GWR-18 (HSTS).
 - Los IDs `GW-*` y `GWR-*` son estables; una amenaza que deja de aplicar se marca como retirada, no se borra ni se renumera.
+
+## 12. Estado de implementación
+
+### F1-T04 (gateway base)
+
+Implementados con prueba automatizada en `gateway/test/`: GWR-01 (compose sin puerto del legado), GWR-04, GWR-05, GWR-06, GWR-07, GWR-08, GWR-09, GWR-10, GWR-11, GWR-12, GWR-13, GWR-16, GWR-17, GWR-18, GWR-19, GWR-22 (salvo circuit breaker, F5-T02) y la parte de GWR-24 que toca a F1-T04 (WebSocket construido y apagado; límite de 5 conexiones por IP probado con una ruta de prueba). Casos de abuso cubiertos: A1, A4 a A16 (A2 y A3 son de F1-T05).
+
+Decisiones y diferencias con el texto de la sección 7, para revisar:
+
+| Requisito | Qué se hizo | Por qué |
+| --- | --- | --- |
+| GWR-03 (`FOO`) | Un método inventado lo rechaza el parser de Node con 400 antes de llegar a Express; `TRACE` sí responde 405 | Node no entrega métodos desconocidos a la aplicación; el efecto (no llega al destino) es el mismo |
+| GWR-03 (`OPTIONS`) | `OPTIONS` solo lo responde CORS; si no es un preflight permitido responde 405 y nunca llega al destino | El legado no necesita `OPTIONS` |
+| GWR-04 | El 415 por `Content-Type` aplica a `POST`, `PUT` y `PATCH` **con body**. Un `POST` vacío (p. ej. sumar un pasajero) pasa sin `Content-Type` | Sin body no hay nada que interpretar mal y la app tiene rutas `POST` sin body |
+| GWR-06 | Node trunca en `maxHeadersCount` en vez de rechazar, así que se fija en 101 y el gateway responde 431 a partir de la cabecera 101 | Responder en vez de ignorar cabeceras en silencio |
+| GWR-11 | El filtro de UUID va antes de `correlationIdMiddleware` de observability, que dentro de la red acepta un formato más amplio | Solo el borde público exige UUID |
+| GWR-16 | `instance` lleva la ruta pedida y el id de correlación va en la extensión `correlationId` | Es el formato común de `@asist/observability` (F1-T02); cambiarlo afecta a todos los servicios |
+| GWR-19 | El log interno guarda el estado 5xx del destino, no su cuerpo | El cuerpo del legado puede traer datos personales |
+| GWR-24 | El upgrade comprueba ruta, token en la query, origen y conexiones por IP. El rate limit por petición no aplica al upgrade todavía | Se completa en F4-T05, cuando exista una ruta WebSocket |
+| R-GW4 | `http-proxy-middleware` 4.x ya no depende de `http-proxy` sino de `httpxy` (mantenido por UnJS) | El riesgo residual baja; se mantiene la vigilancia con `npm audit` |
+

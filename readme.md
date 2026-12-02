@@ -33,7 +33,7 @@ Monorepo con [npm workspaces](https://docs.npmjs.com/cli/using-npm/workspaces): 
 ```
 apps/mobile/        cliente Expo (React Native)
 legacy/servidor/    servidor Express heredado; se borra al cerrar la fase 3 de la migración
-gateway/            (fase 1) única entrada pública
+gateway/            única entrada pública: enruta al legacy y, más adelante, a los servicios
 services/           (fases 2 a 4) auth-service, core-service, chat-service
 packages/           (fases 1 a 2) contracts, security, observability
 docs/               ADR, modelo de amenazas, seguridad
@@ -52,7 +52,9 @@ npm run build        # compila los workspaces que tienen script build
 npm run typecheck    # revisa tipos en todos los workspaces
 ```
 
-Servidor heredado (copia `legacy/servidor/example.env` a `legacy/servidor/.env` y completa los valores):
+Todo el backend (MongoDB, RabbitMQ, servidor heredado y gateway) con Docker: ver [infra/README.md](infra/README.md). La app habla solo con el gateway ([gateway/README.md](gateway/README.md)).
+
+Servidor heredado suelto (copia `legacy/servidor/example.env` a `legacy/servidor/.env` y completa los valores):
 
 ```bash
 npm run dev -w @asist/legacy-servidor

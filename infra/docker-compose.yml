@@ -74,11 +74,7 @@ services:
       JWT_EXPIRES_IN: ${LEGACY_JWT_EXPIRES_IN:-1d}
     tmpfs:
       - /tmp
-    # Hasta que exista el gateway (F1-T04) el celular habla directo con el legacy, así que este
-    # puerto escucha en todas las interfaces del equipo. Cuando llegue el gateway se quita el
-    # mapeo y el legacy queda solo en la red interna.
-    ports:
-      - "${LEGACY_HOST_PORT:-8080}:8080"
+    # Sin puerto publicado: solo el gateway lo alcanza, por la red interna (GWR-01, LC6).
     networks:
       - backend
     depends_on:
@@ -90,6 +86,37 @@ services:
       timeout: 5s
       retries: 6
       start_period: 15s
+
+  gateway:
+    <<: *hardening
+    build:
+      context: ..
+      dockerfile: gateway/Dockerfile
+    image: asist/gateway:local
+    read_only: true
+    cap_drop:
+      - ALL
+    environment:
+      PORT: "8080"
+      LEGACY_URL: http://legacy-servidor:8080
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      TRUST_PROXY_HOPS: "0"
+      LOG_LEVEL: ${GATEWAY_LOG_LEVEL:-info}
+    # Única entrada desde fuera del equipo: el celular de desarrollo en la misma wifi.
+    # Fase 1 = solo red local (GWR-01): el legado no protege /api/vehicles ni /api/trips (R-GW1).
+    ports:
+      - "${GATEWAY_HOST_PORT:-8080}:8080"
+    networks:
+      - backend
+    depends_on:
+      legacy-servidor:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
 
 networks:
   backend:
