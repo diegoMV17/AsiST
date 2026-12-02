@@ -16,8 +16,10 @@ concurrency:
 
 env:
   NODE_VERSION: "22"
-  # Paquetes heredados que aún no tienen lint ni pruebas. Desaparecen al cerrar la fase 3.
-  LEGACY_PACKAGES: "Servidor Cliente legacy/servidor"
+  # Carpetas con lockfile propio que solo exigen typecheck. Desde F1-T01 el monorepo usa
+  # npm workspaces con un único lockfile en la raíz; cada workspace (incluido legacy/servidor,
+  # que se borra al cerrar la fase 3) define sus scripts y la raíz los ejecuta todos.
+  LEGACY_PACKAGES: ""
 
 jobs:
   discover:
@@ -33,7 +35,7 @@ jobs:
       - id: find
         name: Buscar package-lock.json
         # Un paquete es toda carpeta con package.json y package-lock.json propios.
-        # Cuando llegue el monorepo con workspaces, solo la raíz tendrá lockfile.
+        # Con npm workspaces solo la raíz tiene lockfile, así que la matriz queda en ".".
         run: |
           packages=$(find . -name package-lock.json -not -path '*/node_modules/*' -printf '%h\n' \
             | sed 's#^\./##; s#^\.$#.#' | sort \

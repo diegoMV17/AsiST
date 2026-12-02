@@ -66,7 +66,7 @@ export default function RegisterVehicleScreen({ navigation }: any) {
       setTimeout(() => {
         Alert.alert(
           'Éxito',
-          `Vehículo ${values.placa} registrado y asociado correctamente`
+          `Vehículo ${values['placa']} registrado y asociado correctamente`
         );
       }, 300);
     } catch (err: any) {

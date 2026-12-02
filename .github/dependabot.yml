@@ -13,9 +13,8 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: npm
-    directories:
-      - /Servidor
-      - /Cliente
+    # npm workspaces: un solo package-lock.json en la raíz cubre apps/, packages/, services/ y legacy/.
+    directory: /
     target-branch: develop
     schedule:
       interval: weekly
