@@ -16,10 +16,10 @@ concurrency:
 
 env:
   NODE_VERSION: "22"
-  # Carpetas con lockfile propio que solo exigen typecheck. Desde F1-T01 el monorepo usa
-  # npm workspaces con un único lockfile en la raíz; cada workspace (incluido legacy/servidor,
-  # que se borra al cerrar la fase 3) define sus scripts y la raíz los ejecuta todos.
-  LEGACY_PACKAGES: ""
+  # Workspaces heredados que por ahora solo exigen typecheck. legacy/servidor se borra al cerrar
+  # la fase 3; apps/mobile sale de esta lista cuando tenga lint y pruebas. Todo workspace nuevo
+  # (gateway, services/*, packages/*) debe definir lint, typecheck y test.
+  LEGACY_PACKAGES: "apps/mobile legacy/servidor"
 
 jobs:
   discover:
@@ -67,19 +67,26 @@ jobs:
       - name: Instalar dependencias
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Verificar scripts obligatorios
-        env:
-          PACKAGE: ${{ matrix.package }}
+        # Los scripts de la raíz recorren los workspaces con --if-present, así que un workspace sin
+        # lint o test pasaría en silencio. Por eso se revisa cada workspace, no solo la raíz.
         run: |
-          required="lint typecheck test"
-          case " $LEGACY_PACKAGES " in *" $PACKAGE "*) required="typecheck" ;; esac
-          missing=""
-          for script in $required; do
-            jq -e --arg s "$script" '.scripts[$s]' package.json > /dev/null || missing="$missing $script"
+          missing=0
+          check() {
+            local location="$1" manifest="$2" required="lint typecheck test" absent=""
+            case " $LEGACY_PACKAGES " in *" $location "*) required="typecheck" ;; esac
+            for script in $required; do
+              jq -e --arg s "$script" '.scripts[$s]' "$manifest" > /dev/null || absent="$absent $script"
+            done
+            if [ -n "$absent" ]; then
+              echo "::error file=$manifest::$location no define los scripts obligatorios:$absent"
+              missing=1
+            fi
+          }
+          check . package.json
+          for location in $(npm query .workspace | jq -r '.[].location'); do
+            check "$location" "$location/package.json"
           done
-          if [ -n "$missing" ]; then
-            echo "::error::$PACKAGE no define los scripts obligatorios:$missing"
-            exit 1
-          fi
+          exit "$missing"
       - name: Lint
         run: npm run lint --if-present
       - name: Tipos

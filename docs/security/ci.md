@@ -17,7 +17,7 @@ Dos workflows corren en cada PR y push a `develop` y `main`:
 
 El job `Detectar paquetes` busca toda carpeta con `package.json` y `package-lock.json` propios y crea una entrada de la matriz por cada una. Desde F1-T01 el monorepo usa npm workspaces con un solo `package-lock.json` en la raíz, así que la matriz tiene una única entrada (`.`). Los scripts de la raíz (`lint`, `typecheck`, `test`, `build`) ejecutan el mismo script en cada workspace que lo defina, de modo que un servicio nuevo entra al CI sin tocar los workflows.
 
-Cada workspace nuevo (`gateway`, `services/*`, `packages/*`) debe definir `lint`, `typecheck` y `test`. `legacy/servidor` y `apps/mobile` por ahora solo definen `typecheck` (y `legacy/servidor` también `build`); `legacy/servidor` se retira al cerrar la fase 3. La variable `LEGACY_PACKAGES` de `ci.yml` queda vacía: solo aplica a carpetas con lockfile propio, y ya no hay.
+Cada workspace nuevo (`gateway`, `services/*`, `packages/*`) debe definir `lint`, `typecheck` y `test`. El paso `Verificar scripts obligatorios` lo revisa en cada workspace, porque los scripts de la raíz usan `--if-present` y un workspace sin `lint` o `test` pasaría en silencio. Los workspaces de la variable `LEGACY_PACKAGES` de `ci.yml` (`apps/mobile` y `legacy/servidor`) por ahora solo exigen `typecheck`; `legacy/servidor` se retira al cerrar la fase 3 y `apps/mobile` sale de la lista cuando tenga lint y pruebas.
 
 ## Excepciones de `npm audit`
 
