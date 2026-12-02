@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import type { IncomingMessage } from 'node:http';
 import { connect, type Socket } from 'node:net';
@@ -19,10 +20,14 @@ afterEach(async () => {
   await upstream.stop();
 });
 
+// RFC 6455: la clave del handshake es un nonce de 16 bytes en base64.
+const WEBSOCKET_NONCE_BYTES = 16;
+
 function upgradeRequest(path: string, extraHeaders = ''): string {
+  const key = randomBytes(WEBSOCKET_NONCE_BYTES).toString('base64');
   return (
     `GET ${path} HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n` +
-    `Sec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n${extraHeaders}\r\n`
+    `Sec-WebSocket-Version: 13\r\nSec-WebSocket-Key: ${key}\r\n${extraHeaders}\r\n`
   );
 }
 

@@ -1,0 +1,4 @@
+# Falsos positivos revisados a mano. Formato: <commit>:<archivo>:<regla>:<línea>.
+# Nonce de ejemplo de RFC 6455 ("the sample nonce") en una prueba de WebSocket del gateway (F1-T04);
+# no es una credencial. La prueba ya genera la clave al azar; esta línea cubre el commit anterior.
+553ab4660cdeffca40b844e13efb9d1f7f9eecef:gateway/test/server.test.ts:generic-api-key:25
