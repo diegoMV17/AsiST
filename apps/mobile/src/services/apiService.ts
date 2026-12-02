@@ -1,7 +1,5 @@
-import Constants from 'expo-constants';
+import { API_BASE_URL } from '../config/apiConfig';
 import { obtenerToken } from '../auth/authService';
-
-const API_BASE = Constants.expoConfig?.extra?.['PUBLIC_URL_API'];
 
 interface RequestOptions {
   auth?: boolean;
@@ -10,7 +8,7 @@ interface RequestOptions {
 }
 
 function buildUrl(path: string, params?: Record<string, any>): string {
-  const url = `${API_BASE}/api/${path}`;
+  const url = `${API_BASE_URL}/api/${path}`;
   if (!params) return url;
   const cleaned = Object.entries(params).reduce((acc, [k, v]) => {
     if (v !== undefined && v !== null && v !== '') acc[k] = String(v);

@@ -1,8 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet } from "react-native";
 import io, { Socket } from "socket.io-client";
-
-const SOCKET_URL = "*"; 
+import { API_BASE_URL } from "../../config/apiConfig";
 
 type Message = {
   senderId: string;
@@ -24,7 +23,7 @@ export default function ChatScreen({ route }: { route: ChatScreenRoute }) {
   const socketRef = useRef<Socket | null>(null);
 
   useEffect(() => {
-    const socket = io(SOCKET_URL, { transports: ["websocket"] });
+    const socket = io(API_BASE_URL, { transports: ["websocket"] });
     socketRef.current = socket;
 
     socket.emit("joinRoom", tripId);
