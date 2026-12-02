@@ -122,6 +122,8 @@ El nivel de la tabla es el riesgo **inherente** (sin la mitigación). El riesgo 
 
 ### 5.2 Gateway (GW)
 
+Detalle, amenazas adicionales (`GW-S3` en adelante), límites LC7 y LC8, requisitos de implementación `GWR-*` y casos de abuso en [gateway.md](gateway.md).
+
 | ID | STRIDE | Amenaza | Riesgo | Mitigación | ASVS | Fase |
 | --- | --- | --- | --- | --- | --- | --- |
 | GW-S1 | Suplantación | Token falsificado o con `alg: none`, o firmado con llave inyectada por cabecera `jku`/`jwk` | Alto | `packages/security` con algoritmo fijo RS256, `iss` y `aud`, JWKS solo desde URL configurada | 3.5.3 | F2-T07 |
