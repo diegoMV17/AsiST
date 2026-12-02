@@ -26,21 +26,40 @@
 
 ---
 
-##  Instalación y ejecución
+## Estructura del repositorio
 
-# Cliente
-- cd cliente
-- npm install -g expo-cli
-- expo upgrade
-- npm install
-- npx expo start
-# Servidor
-- cd servidor
-- npm install
-- npm run dev 
+Monorepo con [npm workspaces](https://docs.npmjs.com/cli/using-npm/workspaces): un solo `package.json` y un solo `package-lock.json` en la raíz.
 
-### 🔗 Clona el repositorio
+```
+apps/mobile/        cliente Expo (React Native)
+legacy/servidor/    servidor Express heredado; se borra al cerrar la fase 3 de la migración
+gateway/            (fase 1) única entrada pública
+services/           (fases 2 a 4) auth-service, core-service, chat-service
+packages/           (fases 1 a 2) contracts, security, observability
+docs/               ADR, modelo de amenazas, seguridad
+tsconfig.base.json  opciones estrictas de TypeScript que extienden los workspaces
+```
+
+## Instalación y ejecución
+
+Requisitos: Node.js 22 y npm 10 o superior.
 
 ```bash
 git clone https://github.com/diegoMV17/AsiST.git
 cd AsiST
+npm install          # instala todos los workspaces
+npm run build        # compila los workspaces que tienen script build
+npm run typecheck    # revisa tipos en todos los workspaces
+```
+
+Servidor heredado (copia `legacy/servidor/example.env` a `legacy/servidor/.env` y completa los valores):
+
+```bash
+npm run dev -w @asist/legacy-servidor
+```
+
+Cliente móvil:
+
+```bash
+npm run start -w @asist/mobile
+```

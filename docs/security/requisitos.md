@@ -42,16 +42,16 @@ Revisión rápida del servidor y el cliente en `develop` (commit `cbb4e88`). No 
 
 | # | Brecha | Evidencia | Requisito ASVS | Se cierra en |
 | --- | --- | --- | --- | --- |
-| B1 | El chat por REST no exige autenticación y toma `senderId` del body | `Servidor/src/trips/routes/trip.messages.ts` | 4.1.1, 4.2.1 | F4-T03, F4-T04 |
-| B2 | CORS abierto (`cors()` y Socket.IO con `origin: "*"`) | `Servidor/src/app.ts`, `Servidor/src/index.ts` | 14.5.3 | F1-T04, F4-T05 |
-| B3 | JWT HS256 con secreto compartido y sin validar `iss`/`aud`/algoritmo | `Servidor/src/middlewares/auth.middleware.ts` | 3.5.3, 6.4.1 | F2-T04, F2-T07 |
-| B4 | Contraseñas con bcrypt de costo 10 | `Servidor/src/usuarios/repository/user.repository.mongo.ts` | 2.4.1, 2.4.4 | F2-T03 |
+| B1 | El chat por REST no exige autenticación y toma `senderId` del body | `legacy/servidor/src/trips/routes/trip.messages.ts` | 4.1.1, 4.2.1 | F4-T03, F4-T04 |
+| B2 | CORS abierto (`cors()` y Socket.IO con `origin: "*"`) | `legacy/servidor/src/app.ts`, `legacy/servidor/src/index.ts` | 14.5.3 | F1-T04, F4-T05 |
+| B3 | JWT HS256 con secreto compartido y sin validar `iss`/`aud`/algoritmo | `legacy/servidor/src/middlewares/auth.middleware.ts` | 3.5.3, 6.4.1 | F2-T04, F2-T07 |
+| B4 | Contraseñas con bcrypt de costo 10 | `legacy/servidor/src/usuarios/repository/user.repository.mongo.ts` | 2.4.1, 2.4.4 | F2-T03 |
 | B5 | Las respuestas de error devuelven el objeto `error` crudo y detalles internos (roles exigidos, configuración) | `user.routes.ts`, `auth.middleware.ts` | 7.4.1 | F1-T02, F2 |
-| B6 | El DTO de edición acepta `rol`, `contraseña` y `correo` | `Servidor/src/usuarios/interfaces/user.dto.ts` | 4.1.2, 5.1.2 | F2-T06 |
+| B6 | El DTO de edición acepta `rol`, `contraseña` y `correo` | `legacy/servidor/src/usuarios/interfaces/user.dto.ts` | 4.1.2, 5.1.2 | F2-T06 |
 | B7 | El registro responde distinto si el correo o la cédula ya existen (enumeración de cuentas) | `user.routes.ts` | 2.2.1 (anti-automatización) | F2-T06 (rate limit; ver riesgo residual R3 del modelo de amenazas) |
-| B8 | Logs con `console.log` y `morgan('dev')`, sin redacción ni id de correlación | `Servidor/src/index.ts`, `Servidor/src/app.ts` | 7.1.1, 7.1.4 | F1-T02, F5-T03 |
+| B8 | Logs con `console.log` y `morgan('dev')`, sin redacción ni id de correlación | `legacy/servidor/src/index.ts`, `legacy/servidor/src/app.ts` | 7.1.1, 7.1.4 | F1-T02, F5-T03 |
 | B9 | El cliente imprime el JWT en consola al iniciar sesión | cliente, flujo de login | 7.1.1, 8.2.2 | F0-T08 (agente A) |
-| B10 | Sin rate limit, sin Helmet y sin límite de tamaño de body | `Servidor/src/app.ts` | 2.2.1, 14.4.x, 13.1.x | F1-T04 |
+| B10 | Sin rate limit, sin Helmet y sin límite de tamaño de body | `legacy/servidor/src/app.ts` | 2.2.1, 14.4.x, 13.1.x | F1-T04 |
 | B11 | Fechas de viaje como texto y cupos sin descuento atómico (no existe el flujo de reservas) | modelos de `trips` | 11.1.6 | F3-T03, F3-T06 |
 
 ## 4. Requisitos por capítulo

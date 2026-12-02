@@ -35,8 +35,8 @@ Te avisaremos cuando la corrección esté publicada y, si quieres, te daremos cr
 
 Dentro del alcance:
 
-- El cliente móvil (`apps/mobile`, hoy `Cliente/`).
-- El gateway y los servicios (`gateway/`, `services/`) y el servidor heredado (`legacy/servidor`, hoy `Servidor/`).
+- El cliente móvil (`apps/mobile`).
+- El gateway y los servicios (`gateway/`, `services/`) y el servidor heredado (`legacy/servidor`).
 - Los paquetes compartidos (`packages/`) y la configuración de CI e infraestructura del repositorio.
 
 Fuera del alcance:

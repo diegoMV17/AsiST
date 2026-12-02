@@ -15,13 +15,13 @@ Dos workflows corren en cada PR y push a `develop` y `main`:
 
 ## Paquetes
 
-El job `Detectar paquetes` busca toda carpeta con `package.json` y `package-lock.json` propios y crea una entrada de la matriz por cada una. Un servicio nuevo entra al CI sin tocar los workflows. Cuando el monorepo use workspaces con un solo lockfile en la raíz, la matriz tendrá una única entrada (`.`).
+El job `Detectar paquetes` busca toda carpeta con `package.json` y `package-lock.json` propios y crea una entrada de la matriz por cada una. Desde F1-T01 el monorepo usa npm workspaces con un solo `package-lock.json` en la raíz, así que la matriz tiene una única entrada (`.`). Los scripts de la raíz (`lint`, `typecheck`, `test`, `build`) ejecutan el mismo script en cada workspace que lo defina, de modo que un servicio nuevo entra al CI sin tocar los workflows.
 
-Cada paquete debe definir los scripts `lint`, `typecheck` y `test`. Los paquetes heredados (`Servidor`, `Cliente`, `legacy/servidor`, variable `LEGACY_PACKAGES` en `ci.yml`) solo requieren `typecheck` hasta que se retiren en la fase 3.
+Cada workspace nuevo (`gateway`, `services/*`, `packages/*`) debe definir `lint`, `typecheck` y `test`. `legacy/servidor` y `apps/mobile` por ahora solo definen `typecheck` (y `legacy/servidor` también `build`); `legacy/servidor` se retira al cerrar la fase 3. La variable `LEGACY_PACKAGES` de `ci.yml` queda vacía: solo aplica a carpetas con lockfile propio, y ya no hay.
 
 ## Excepciones de `npm audit`
 
-`.github/npm-audit-allowlist.json` guarda los riesgos aceptados por carpeta. Cada entrada lleva `id` (GHSA), `package`, `reason` y `expires`. Al vencer, la excepción deja de contar y el check vuelve a fallar. Agregar o extender una excepción requiere aprobación de diego en el PR. El resumen del job muestra qué avisos están aceptados y cuáles excepciones ya no se usan.
+`.github/npm-audit-allowlist.json` guarda los riesgos aceptados por carpeta (con workspaces, la clave es `.`). Cada entrada lleva `id` (GHSA), `package`, `reason` y `expires`. Al vencer, la excepción deja de contar y el check vuelve a fallar. Agregar o extender una excepción requiere aprobación de diego en el PR. El resumen del job muestra qué avisos están aceptados y cuáles excepciones ya no se usan.
 
 ## Endurecimiento de los workflows
 

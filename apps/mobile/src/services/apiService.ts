@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { obtenerToken } from '../auth/authService';
 
-const API_BASE = Constants.expoConfig?.extra?.PUBLIC_URL_API;
+const API_BASE = Constants.expoConfig?.extra?.['PUBLIC_URL_API'];
 
 interface RequestOptions {
   auth?: boolean;

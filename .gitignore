@@ -1,5 +1,5 @@
 # .gitignore raíz del monorepo AsiST (F0-T03).
-# Complementa los .gitignore de Cliente/ y Servidor/; las reglas aplican a todo el árbol.
+# Complementa los .gitignore de apps/mobile/ y legacy/servidor/; las reglas aplican a todo el árbol.
 
 # Dependencias
 node_modules/
